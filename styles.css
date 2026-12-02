@@ -150,10 +150,15 @@ nav ul li a:hover::before {
 }
 
 .hero {
-    background-image: url(bg.jpg); /* Ganti dengan URL gambar Anda */
-    background-size: cover; /* Menutupi seluruh area dengan gambar latar */
-    background-position: center; /* Gambar terpusat dengan benar */
-    background-repeat: no-repeat; /* Menghindari pengulangan gambar */
+    /* Latar gradient biru; partikel atom digambar di atasnya oleh atom-bg.js */
+    background-image: linear-gradient(160deg, #052a63 0%, #0b5bd3 50%, #00a8e8 100%);
+    background-size: 160% 160%;
+    background-position: 0% 50%;
+    background-repeat: no-repeat;
+    animation: heroShift 18s ease-in-out infinite alternate;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     color: #fff; /* Warna teks putih untuk kontras */
     padding: 4rem 2rem;
     display: flex;
@@ -164,7 +169,45 @@ nav ul li a:hover::before {
 }
 
 
+/* Pergeseran warna gradient yang sangat pelan */
+@keyframes heroShift {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+}
+
+/* Canvas partikel atom: berada di belakang teks */
+.atom-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.atom-canvas.is-ready {
+    opacity: 1;
+}
+
+/* Bayangan lembut di tengah supaya teks tetap mudah dibaca */
+.hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(2, 18, 48, 0.38) 0%, rgba(2, 18, 48, 0) 68%);
+}
+
 .hero-content {
+    position: relative;
+    z-index: 2;
     max-width: 1000px;
     margin: auto;
     animation: fadeInZoom 1s ease-out;
@@ -476,8 +519,7 @@ html.dark-mode .theme-toggle {
 }
 
 html.dark-mode .hero {
-    background-blend-mode: multiply;
-    background-color: rgba(0, 0, 0, 0.55);
+    background-image: linear-gradient(160deg, #070d18 0%, #0e1a2e 55%, #12304a 100%);
 }
 
 html.dark-mode .vision-mission,
@@ -537,5 +579,9 @@ html.dark-mode .progress-bar {
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+    }
+
+    .hero {
+        animation: none;
     }
 }
