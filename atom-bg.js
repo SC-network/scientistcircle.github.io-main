@@ -9,8 +9,11 @@
        * Klik / ketuk membuat gelombang kejut (riak + dorongan kuat).
        * Sentuhan di HP tetap terbaca saat jari digeser (tidak terputus oleh scroll).
    - Warna mengikuti tema (class "dark-mode" di <html>, diatur oleh theme.js).
-   - Berhenti saat hero tidak terlihat. Jika pengguna memilih "kurangi gerakan"
-     di perangkatnya, yang tampil hanya satu gambar diam tanpa interaksi.
+   - Berhenti saat hero tidak terlihat.
+   - Jika perangkat memakai pengaturan "kurangi gerakan" (di Windows: Animation
+     effects dimatikan), gerak otomatis partikel DIPERLAMBAT (lihat
+     REDUCED_MOTION_SCALE), tetapi reaksi terhadap kursor/sentuhan tetap jalan
+     karena itu gerak yang dipicu oleh pengguna sendiri.
 */
 (function () {
     'use strict';
@@ -40,6 +43,11 @@
     const BURST_RADIUS = 240;        // jangkauan gelombang kejut saat klik/ketuk (px)
     const BURST_STRENGTH = 360;      // kekuatan gelombang kejut
     const RIPPLE_TIME = 0.7;         // lama riak terlihat (detik)
+
+    // Skala gerak otomatis jika perangkat memakai "kurangi gerakan".
+    // 1 = sama seperti biasa, 0.25 = sangat pelan, 0 = diam total.
+    const REDUCED_MOTION_SCALE = 0.25;
+    const AMBIENT = reduceMotion ? REDUCED_MOTION_SCALE : 1;
 
     // Warna dalam format "r,g,b"
     const PALETTE = {
@@ -221,8 +229,9 @@
             p.ex *= damp;
             p.ey *= damp;
 
-            p.x += (p.vx + p.ex) * dt;
-            p.y += (p.vy + p.ey) * dt;
+            // AMBIENT memperlambat gerak otomatis (bukan dorongan dari pengguna)
+            p.x += (p.vx * AMBIENT + p.ex) * dt;
+            p.y += (p.vy * AMBIENT + p.ey) * dt;
 
             // Memantul di tepi hero
             if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); p.ex = 0; }
@@ -231,7 +240,7 @@
             else if (p.y > height) { p.y = height; p.vy = -Math.abs(p.vy); p.ey = 0; }
 
             for (let k = 0; k < p.orbits.length; k++) {
-                p.orbits[k].angle += p.orbits[k].speed * dt;
+                p.orbits[k].angle += p.orbits[k].speed * AMBIENT * dt;
             }
         }
 
@@ -400,7 +409,7 @@
     }
 
     function start() {
-        if (running || reduceMotion) return;
+        if (running) return;
         running = true;
         last = performance.now();
         rafId = requestAnimationFrame(frame);
@@ -432,45 +441,44 @@
         window.addEventListener('resize', resize);
     }
 
-    if (!reduceMotion) {
-        // Mouse / pena. Sentuhan ditangani terpisah di bawah, karena browser
-        // langsung membatalkan pointer event sentuhan begitu halaman mulai di-scroll.
-        hero.addEventListener('pointermove', function (e) {
-            if (e.pointerType !== 'touch') setPointer(e.clientX, e.clientY);
-        }, { passive: true });
-        hero.addEventListener('pointerdown', function (e) {
-            if (e.pointerType === 'touch') return;
-            setPointer(e.clientX, e.clientY);
-            burst(pointer.x, pointer.y);
-        }, { passive: true });
-        hero.addEventListener('pointerleave', function (e) {
-            if (e.pointerType !== 'touch') clearPointer();
-        });
+    // Mouse / pena. Sentuhan ditangani terpisah di bawah, karena browser
+    // langsung membatalkan pointer event sentuhan begitu halaman mulai di-scroll.
+    hero.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'touch') setPointer(e.clientX, e.clientY);
+    }, { passive: true });
+    hero.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return;
+        setPointer(e.clientX, e.clientY);
+        burst(pointer.x, pointer.y);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function (e) {
+        if (e.pointerType !== 'touch') clearPointer();
+    });
 
-        // Sentuhan layar: touch event tetap datang saat jari digeser walau halaman ter-scroll
-        hero.addEventListener('touchstart', function (e) {
-            const t = e.touches[0];
-            if (!t) return;
-            setPointer(t.clientX, t.clientY);
-            burst(pointer.x, pointer.y);
-        }, { passive: true });
-        hero.addEventListener('touchmove', function (e) {
-            const t = e.touches[0];
-            if (t) setPointer(t.clientX, t.clientY);
-        }, { passive: true });
-        hero.addEventListener('touchend', function (e) {
-            if (!e.touches.length) clearPointer();
-        }, { passive: true });
-        hero.addEventListener('touchcancel', clearPointer, { passive: true });
+    // Sentuhan layar: touch event tetap datang saat jari digeser walau halaman ter-scroll
+    hero.addEventListener('touchstart', function (e) {
+        const t = e.touches[0];
+        if (!t) return;
+        setPointer(t.clientX, t.clientY);
+        burst(pointer.x, pointer.y);
+    }, { passive: true });
+    hero.addEventListener('touchmove', function (e) {
+        const t = e.touches[0];
+        if (t) setPointer(t.clientX, t.clientY);
+    }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+        if (!e.touches.length) clearPointer();
+    }, { passive: true });
+    hero.addEventListener('touchcancel', clearPointer, { passive: true });
 
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) {
-                if (entries[0].isIntersecting) start();
-                else stop();
-            }).observe(hero);
-        } else {
-            start();
-        }
+    // Jalankan animasi hanya saat hero terlihat di layar (hemat baterai)
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) start();
+            else stop();
+        }).observe(hero);
+    } else {
+        start();
     }
 
     drawFrame();
