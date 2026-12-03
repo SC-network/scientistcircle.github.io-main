@@ -44,6 +44,7 @@ header .container {
 
 h1 {
     font-size: 27px;
+    color: white;
 }
 
 /* Navigation Menu */
@@ -149,7 +150,18 @@ nav ul li a:hover {
     margin-top: 40px;
     margin-bottom: 10px;
     font-size: 20pt;
-    color: #03abc9; /* Warna teks judul */
+    color: #0e78b6; /* Warna teks judul */
+    text-align: center;
+    font-weight: bold;
+}
+
+.dark-mode .playlist-title{
+    font-weight: normal; /* Teks tidak bold */
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    margin-top: 40px;
+    margin-bottom: 10px;
+    font-size: 20pt;
+    color: #11d1d1; /* Warna teks judul */
     text-align: center;
     font-weight: bold;
 }

@@ -333,7 +333,6 @@ nav ul li a:hover::before {
 .vision:hover, .mission:hover {
     transform: scale(1.05);
     box-shadow: 0 6px 12px rgba(0,0,0,0.2);
-    transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .vision h3, .mission h3 {
@@ -553,11 +552,6 @@ html.dark-mode .divisions,
 html.dark-mode .div-h2 {
     background-color: #121212;
     color: #e6e6e6;
-}
-
-html.dark-mode .vision:hover
-html.dark-mode .division:hover {
-    transition: transform 0.3s, box-shadow 0.3s;
 }
 
 html.dark-mode .division {

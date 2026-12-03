@@ -17,6 +17,7 @@ header {
     align-items: center;
     padding: 10px 20px;
     font-size: 10pt;
+    text-decoration: none;
 }
 
 nav ul {
@@ -41,6 +42,7 @@ nav ul li a {
     display: flex;
     align-items: center;
     animation: fadeIn 2s ease-in-out;
+    text-decoration: none;
 }
 
 .logo {
@@ -48,6 +50,7 @@ nav ul li a {
     height: auto;
     margin-right: 10px;
     animation: fade-in 2s infinite;
+    text-decoration: none;
 }
 
 .site-title {
@@ -100,6 +103,7 @@ main {
 .news-image {
     width: 40%;
     object-fit: cover;
+    height: 450px;
 }
 
 .news-content {

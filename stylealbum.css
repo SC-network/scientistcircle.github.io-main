@@ -1,0 +1,105 @@
+/* stylealbum.css — gaya album & kartu dokumentasi.
+   Warna dikendalikan variabel di bawah. Samakan dengan theme.css-mu
+   (ganti nilai, atau arahkan ke variabel tema yang sudah ada). */
+
+:root {
+  --album-bg: #0d1520;
+  --album-surface: #16212f;
+  --album-teks: #e8eef6;
+  --album-teks-redup: #9fb0c3;
+  --album-aksen: #4fc3f7;
+  --album-garis: rgba(255, 255, 255, .12);
+  --album-radius: 14px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --album-bg: #f4f7fb;
+    --album-surface: #ffffff;
+    --album-teks: #14202e;
+    --album-teks-redup: #54677d;
+    --album-aksen: #0277bd;
+    --album-garis: rgba(0, 0, 0, .12);
+  }
+}
+/* jika theme.js-mu memakai atribut/kelas untuk mode terang/gelap, tambahkan di sini, misal:
+   [data-theme="light"] { --album-bg: #f4f7fb; ... } */
+
+* { box-sizing: border-box; }
+body.lb-terbuka { overflow: hidden; }
+
+/* body hanya diberi gaya jika halaman ini berdiri sendiri */
+.album-header, .album { color: var(--album-teks); }
+body:has(.album) { margin: 0; background: var(--album-bg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+.album-header { padding: 14px 20px; border-bottom: 1px solid var(--album-garis); }
+.album { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+.album h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.album-tanggal { margin: 0 0 12px; color: var(--album-aksen); font-weight: 600; }
+.album-deskripsi { margin: 0 0 24px; max-width: 70ch; color: var(--album-teks-redup); line-height: 1.6; }
+.album-kosong { color: var(--album-teks-redup); }
+
+.tombol {
+  display: inline-block; padding: 8px 14px; border-radius: 999px; text-decoration: none;
+  color: var(--album-teks); border: 1px solid var(--album-garis); background: var(--album-surface);
+}
+.tombol:hover { border-color: var(--album-aksen); }
+
+/* Tab */
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.tab {
+  padding: 9px 18px; border-radius: 999px; cursor: pointer; font: inherit;
+  color: var(--album-teks); background: var(--album-surface); border: 1px solid var(--album-garis);
+}
+.tab[aria-selected="true"] { background: var(--album-aksen); border-color: var(--album-aksen); color: #04121c; font-weight: 600; }
+
+/* Grid foto */
+.grid-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.thumb { padding: 0; border: 0; cursor: zoom-in; border-radius: var(--album-radius); overflow: hidden; background: var(--album-surface); aspect-ratio: 4 / 3; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+.thumb:hover img, .thumb:focus-visible img { transform: scale(1.05); }
+.thumb:focus-visible { outline: 3px solid var(--album-aksen); outline-offset: 2px; }
+
+/* Grid video */
+.grid-video { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.video-item { margin: 0; }
+.video-bingkai { aspect-ratio: 16 / 9; border-radius: var(--album-radius); overflow: hidden; background: #000; }
+.video-bingkai video, .video-bingkai iframe { width: 100%; height: 100%; border: 0; display: block; }
+.video-item figcaption { margin-top: 8px; color: var(--album-teks-redup); font-size: .95rem; }
+
+/* Lightbox */
+.lightbox { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .92); }
+.lightbox[hidden] { display: none; }
+.lb-fig { margin: 0; max-width: 92vw; text-align: center; color: #fff; }
+.lb-fig img { max-width: 92vw; max-height: 80vh; object-fit: contain; border-radius: 8px; }
+.lb-fig figcaption { margin-top: 10px; font-size: .95rem; }
+.lb-hitung { opacity: .7; margin-left: 8px; }
+.lb-btn {
+  position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, .15); color: #fff; font-size: 1.6rem; line-height: 1;
+}
+.lb-btn:hover, .lb-btn:focus-visible { background: rgba(255, 255, 255, .3); }
+.lb-tutup { top: 16px; right: 16px; font-size: 1.2rem; }
+.lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+.lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+
+/* Kartu daftar album (dipakai di dokumentasi.html) */
+#daftar-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.kartu-album {
+  display: block; text-decoration: none; color: var(--album-teks); background: var(--album-surface);
+  border: 1px solid var(--album-garis); border-radius: var(--album-radius); overflow: hidden;
+  transition: transform .2s, border-color .2s;
+}
+.kartu-album:hover { transform: translateY(-4px); border-color: var(--album-aksen); }
+.kartu-album img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.kartu-isi { padding: 14px 16px 16px; }
+.kartu-isi h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.kartu-meta { margin: 0; color: var(--album-teks-redup); font-size: .9rem; }
+
+@media (max-width: 520px) {
+  .grid-foto { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid-video { grid-template-columns: 1fr; }
+  .lb-prev, .lb-next { top: auto; bottom: 18px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thumb img, .kartu-album { transition: none; }
+}
